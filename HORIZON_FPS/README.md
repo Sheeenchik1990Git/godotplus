@@ -5,6 +5,8 @@ A small first-person tactical-shooter prototype built on this Godot fork. This i
 ## Included
 - Minimal Godot 4 project configuration.
 - Greybox training room.
+- Capsule character body for third-person visibility.
+- First-person camera with two simple rod-shaped arms in view.
 - First-person controller: walk, sprint, jump and mouse look.
 - Ray-query prototype that emits a hit signal.
 - Mobile renderer selected as the initial default.
