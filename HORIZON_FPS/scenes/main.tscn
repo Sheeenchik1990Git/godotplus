@@ -1,0 +1,75 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/player_controller.gd" id="1_player"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(36, 1, 36)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(36, 1, 36)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_player"]
+radius = 0.34
+height = 1.8
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="Material_player"]
+albedo_color = Color(0.12, 0.24, 0.38, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_arms"]
+top_radius = 0.045
+bottom_radius = 0.065
+height = 0.62
+radial_segments = 8
+rings = 1
+
+[node name="HorizonTrainingRoom" type="Node3D"]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.8, -0.6, 0)
+shadow_enabled = false
+light_energy = 0.8
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("BoxMesh_floor")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(0, 1, 6)
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+
+[node name="BodyVisual" type="MeshInstance3D" parent="Player"]
+position = Vector3(0, 0.9, 0)
+mesh = SubResource("CapsuleMesh_player")
+surface_material_override/0 = SubResource("Material_player")
+layers = 2
+
+[node name="Head" type="Node3D" parent="Player"]
+position = Vector3(0, 0.62, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Player/Head"]
+current = true
+cull_mask = 1
+
+[node name="ViewArms" type="Node3D" parent="Player/Head/Camera3D"]
+
+[node name="LeftArm" type="MeshInstance3D" parent="Player/Head/Camera3D/ViewArms"]
+position = Vector3(-0.29, -0.34, -0.62)
+rotation = Vector3(1.05, 0.0, -0.16)
+mesh = SubResource("CylinderMesh_arms")
+surface_material_override/0 = SubResource("Material_player")
+
+[node name="RightArm" type="MeshInstance3D" parent="Player/Head/Camera3D/ViewArms"]
+position = Vector3(0.29, -0.34, -0.62)
+rotation = Vector3(1.05, 0.0, 0.16)
+mesh = SubResource("CylinderMesh_arms")
+surface_material_override/0 = SubResource("Material_player")
