@@ -1,0 +1,68 @@
+name: Horizon FPS Preview
+
+on:
+  push:
+    branches:
+      - horizon-fps-foundation
+    paths:
+      - "HORIZON_FPS/**"
+      - ".github/workflows/horizon-preview.yml"
+  pull_request:
+    paths:
+      - "HORIZON_FPS/**"
+      - ".github/workflows/horizon-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.9.0-dev
+          use-dotnet: false
+
+      - name: Install screenshot tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb imagemagick
+
+      - name: Validate project and scripts
+        run: |
+          godot --headless --editor --path HORIZON_FPS --quit
+
+      - name: Launch game and capture screenshot
+        run: |
+          mkdir -p artifacts
+          set +e
+          xvfb-run -a bash -c '
+            godot --path HORIZON_FPS --rendering-method gl_compatibility --resolution 1280x720 > /tmp/horizon-godot.log 2>&1 &
+            GAME_PID=$!
+            sleep 8
+            import -window root artifacts/horizon-preview.png
+            kill $GAME_PID 2>/dev/null
+            wait $GAME_PID 2>/dev/null
+          '
+          RESULT=$?
+          cat /tmp/horizon-godot.log || true
+          test -s artifacts/horizon-preview.png
+          exit $RESULT
+
+      - name: Upload preview and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: horizon-fps-preview
+          path: |
+            artifacts/
+            /tmp/horizon-godot.log
+          if-no-files-found: warn
+          retention-days: 7
